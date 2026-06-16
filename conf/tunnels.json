@@ -1,0 +1,28 @@
+{
+  "tunnels": {
+    "dns-primary": {
+      "host": "bastion.dns.internal",
+      "user": "deploy",
+      "port": 22,
+      "local_port": 15353,
+      "remote_host": "ns1.dns.internal",
+      "remote_port": 53
+    },
+    "dns-secondary": {
+      "host": "bastion.dns.internal",
+      "user": "deploy",
+      "port": 22,
+      "local_port": 15354,
+      "remote_host": "ns2.dns.internal",
+      "remote_port": 53
+    },
+    "resolver": {
+      "host": "bastion.dns.internal",
+      "user": "deploy",
+      "port": 22,
+      "local_port": 15355,
+      "remote_host": "resolver.dns.internal",
+      "remote_port": 53
+    }
+  }
+}
