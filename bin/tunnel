@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=../lib/registry.sh
+source "$ROOT_DIR/lib/registry.sh"
+# shellcheck source=../lib/actions.sh
+source "$ROOT_DIR/lib/actions.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: tunnel <command> [name]
+
+Commands:
+  list              list registered tunnels
+  start <name>      open a named tunnel
+  stop <name>       close a named tunnel
+  status <name>     report whether the control socket exists
+
+Environment:
+  TUNNEL_REGISTRY   path to registry file (default: conf/tunnels.json)
+  TUNNEL_DRY_RUN    set to 1 to print ssh commands without running them
+  XDG_RUNTIME_DIR   runtime directory for control sockets
+USAGE
+}
+
+main() {
+  local command="${1:-}"
+  if [[ -z "$command" ]]; then
+    usage
+    exit 2
+  fi
+  shift || true
+
+  local registry
+  registry=$(registry_path "${TUNNEL_REGISTRY:-$ROOT_DIR/conf/tunnels.json}")
+
+  case "$command" in
+    list)
+      print_tunnels "$registry"
+      ;;
+    start|stop|status)
+      if [[ $# -ne 1 ]]; then
+        printf '%s requires exactly one tunnel name\n' "$command" >&2
+        exit 2
+      fi
+      case "$command" in
+        start) start_tunnel "$registry" "$1" ;;
+        stop) stop_tunnel "$registry" "$1" ;;
+        status) status_tunnel "$registry" "$1" ;;
+      esac
+      ;;
+    help|-h|--help)
+      usage
+      ;;
+    *)
+      printf 'unknown command: %s\n' "$command" >&2
+      usage
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"
